@@ -1,3 +1,30 @@
+import{ singOut } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import{auth} from"./firebase.js";
+import{ onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+
+
+const logoutButton = document.querySelector("#logoutButton");
+const userInfor = document.querySelector("#userInfo");
+
+onAuthStateChanged(auth, (user)=>{
+    if(!user){
+        window.location.href = ".;login.html";
+        return;
+    }
+
+    userInfor.textContent = `Usuário: ${user.email}`;
+})
+
+logoutButton.addEventListener("click", async() =>{
+try{
+    await singOut(auth);
+    window.location.href = "./login.html";
+}catch(error){
+    console.error("Falha ao sair:", error.code);
+alert("Não foi possível encerrar a sessão. Tnete novamente.");
+}
+});
+
 console.log("Carregou o Dashboard =) !!!");
 
 const systemName = "Sistema de Controle de Manutenção";
