@@ -6,13 +6,15 @@ import{ onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.11.0/fi
 const logoutButton = document.querySelector("#logoutButton");
 const userInfor = document.querySelector("#userInfo");
 
-onAuthStateChanged(auth, (user)=>{
+onAuthStateChanged(auth, async (user)=>{
     if(!user){
         window.location.href = ".;login.html";
         return;
     }
 
     userInfor.textContent = `Usuário: ${user.email}`;
+    dashboardLoad();
+    await loadEquipments();
 })
 
 logoutButton.addEventListener("click", async() =>{
@@ -207,3 +209,42 @@ async function dashboardLoad() {
 
 }
 dashboardLoad();
+
+async function loadEquipments(){
+    try{
+        const curentUser =  auth.curentUser;
+        if(!curentUser){
+            window.location.href = "./login.html";
+            return;
+        
+        }
+        const idToken = await currentUser.getIdToken();
+            
+        const response = await fetch(
+        "http://localhost:300/equipments",{
+            headers:{
+                Authorization:"Bearer${idToken}"
+                }
+            }
+        );
+        
+        if(!response.ok){
+            throw new Error("Falha ao carregar equipamentos");       
+        
+        }
+
+        const equipments = await response.json();
+        equipamentsTableRendder(equipments);
+    }catch(error){
+
+        console.error("Erro ao carregar equipamentos", error);
+
+    }
+}
+
+
+
+        
+
+
+    
