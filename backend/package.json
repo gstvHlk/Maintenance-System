@@ -4,15 +4,21 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],
   "author": "Gustavo H. da S. Holek",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "firebase-admin": "^14.5.0"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.9",
+    "prisma": "^8.0.0-rc.27"
   }
 }
