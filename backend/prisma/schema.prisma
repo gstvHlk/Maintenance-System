@@ -1,25 +1,91 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
-  binaryTargets = ["native","windows"]
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "windows"]
 }
 
 datasource db {
   provider = "postgresql"
- 
 }
+
+model Category {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String?
+  equipments  Equipment[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Location {
+  id         Int         @id @default(autoincrement())
+  name       String
+  cep        String
+  street     String
+  number     String?
+  district   String?
+  city       String
+  state      String
+  complement String?
+  equipments Equipment[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Technician {
+  id         Int         @id @default(autoincrement())
+  name       String
+  phone      String
+  email      String      @unique
+  specialty  String
+  workOrders WorkOrder[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
 model Equipment {
-  id Int @id @default(autoincrement())
-  name String
-  patrimony String @unique
-  status String
+  id              Int         @id @default(autoincrement())
+  name            String
+  patrimony       String      @unique
+  status          String
   acquisitionDate DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  photoUrl        String?
+  categoryId      Int?
+  category        Category?   @relation(fields: [categoryId], references: [id])
+  locationId      Int?
+  location        Location?   @relation(fields: [locationId], references: [id])
+  workOrders      WorkOrder[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model WorkOrder {
+  id           Int        @id @default(autoincrement())
+  description  String
+  type         String
+  priority     String
+  status       String     @default("aberta")
+  openDate     DateTime   @default(now())
+  closeDate    DateTime?
+  solution     String?
+  equipmentId  Int
+  equipment    Equipment  @relation(fields: [equipmentId], references: [id])
+  technicianId Int
+  technician   Technician @relation(fields: [technicianId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  name        String?
+  email       String   @unique
+  firebaseUid String?  @unique
+  role        String   @default("tecnico")
+  status      String   @default("ativo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
