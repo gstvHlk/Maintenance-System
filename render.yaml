@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: maintenance-system-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npx prisma migrate deploy
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: equipments
+      - key: FIREBASE_PROJECT_ID
+        value: maintenance-system-22aad
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://maintenance-system-22aad.web.app,https://maintenance-system-22aad.firebaseapp.com
