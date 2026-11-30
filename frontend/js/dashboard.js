@@ -1,250 +1,82 @@
-import{ singOut } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
-import{auth} from"./firebase.js";
-import{ onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
-
-
-const logoutButton = document.querySelector("#logoutButton");
-const userInfor = document.querySelector("#userInfo");
-
-onAuthStateChanged(auth, async (user)=>{
-    if(!user){
-        window.location.href = ".;login.html";
-        return;
-    }
-
-    userInfor.textContent = `Usuário: ${user.email}`;
-    dashboardLoad();
-    await loadEquipments();
-})
-
-logoutButton.addEventListener("click", async() =>{
-try{
-    await singOut(auth);
-    window.location.href = "./login.html";
-}catch(error){
-    console.error("Falha ao sair:", error.code);
-alert("Não foi possível encerrar a sessão. Tnete novamente.");
-}
-});
+import { protectPage, apiRequest } from "./auth.js";
 
 console.log("Carregou o Dashboard =) !!!");
 
-const systemName = "Sistema de Controle de Manutenção";
-
-// let activeEquipments = 48;
-let maintenanceEquipments = 5;
-//let preventiveMaintenance = 10;
-
-console.log("Nome do sistema: " + systemName);
-console.info("Em manutenção: " + maintenanceEquipments);
-
-const equipments = [
-    { id:1,
-    name: "Compressor",
-    local: "Oficina",
-    status: "active",
-    patrimony: "12-PP"
-},{ id:2,
-    name: "Torno",
-    local: "Oficina",
-    status: "active",
-    patrimony: "1-PP"
-},{ id:3,
-    name: "Gerador",
-    local: "Casa de Maquinas",
-    status: "inactive",
-    patrimony: "65-PP"
-},{ id:4,
-    name: "Gerador Grande",
-    local: "Casa de Maquinas",
-    status: "maintenance",
-    patrimony: "70-PP"
-},{ id:5,
-    name: "Gerador Grande 5",
-    local: "Casa de Maquinas",
-    status: "maintenance",
-    patrimony: "70-PP"
-}];
-
-console.table(equipments);
-
+const STATUS_LABELS = {
+    ativo: "Ativo",
+    manutencao: "Em manutenção",
+    inativo: "Inativo"
+};
 
 const activeTotal = document.querySelector("#activesTotal");
 const preventiveTotal = document.querySelector("#preventiveTotal");
 const maintenanceEquipmentsTotal = document.querySelector("#maintenanceEquipmentsTotal");
+const openWorkOrdersTotal = document.querySelector("#openWorkOrdersTotal");
 const equipmentsTable = document.querySelector("#equipmentsTable");
-const searchInput = document.getElementById("searchInput");
-const btnNewEquipment = document.getElementById("btnNewEquipment");
-const modalElement = document.getElementById("equipmentModal");
-const modal = new bootstrap.Modal(modalElement);
+const searchForm = document.querySelector("#searchForm");
+const searchInput = document.querySelector("#searchInput");
 
-console.log("activeTotal: "+ activeTotal.textContent);
-//activeTotal.textContent = 50;
+let equipments = [];
 
-// function dashboardRefresh() {
-    
-//     const actives = equipments.filter(
-//         equipment => equipment.status === "active"
-//     ).length;
+protectPage(async () => {
+    await dashboardLoad();
+    await loadEquipments();
+});
 
-//     const inMaintenance = equipments.filter(
-//         equipment => equipment.status === "maintenance"
-//     ).length;
+async function dashboardLoad() {
+    try {
+        const data = await apiRequest("/dashboard");
+        console.log("Dados recebidos: ", data);
 
-//     activeTotal.textContent = actives;
-//     maintenanceEquipmentsTotal.textContent = inMaintenance;
+        activeTotal.textContent = data.activeEquips;
+        maintenanceEquipmentsTotal.textContent = data.inMaintenance;
+        preventiveTotal.textContent = data.preventiveMaintenance;
+        openWorkOrdersTotal.textContent = data.openWorkOrders;
+    } catch (error) {
+        console.error("Erro ao carregar o dashboard: ", error);
+    }
+}
 
-//     console.log("Dashboard atualizado");
-
-// }
-
-// dashboardRefresh();
+async function loadEquipments() {
+    try {
+        equipments = await apiRequest("/equipments");
+        console.table(equipments);
+        equipmentsTableRender(equipments);
+    } catch (error) {
+        console.error("Erro ao carregar equipamentos", error);
+    }
+}
 
 function equipmentsTableRender(list) {
-    
     equipmentsTable.innerHTML = "";
+
+    if (list.length === 0) {
+        equipmentsTable.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Nenhum equipamento encontrado.</td></tr>`;
+        return;
+    }
 
     list.forEach(equipment => {
         const row = document.createElement("tr");
 
         row.innerHTML = `<td>${equipment.name}</td>
-        <td>${equipment.local}</td>
-        <td>${equipment.status}</td>
-        <td>
-            <button class="btn btn-danger"
-            onclick="equipmentDelete(${equipment.id})"
-            >Excluir</button>
-        </td>`
-        
-        equipmentsTable.appendChild(row);
+        <td>${equipment.patrimony}</td>
+        <td>${equipment.location ? equipment.location.name : "-"}</td>
+        <td>${STATUS_LABELS[equipment.status] || equipment.status}</td>`;
 
+        equipmentsTable.appendChild(row);
     });
 }
 
-equipmentsTableRender(equipments);
-
 searchInput.addEventListener("input", function () {
     const term = searchInput.value.toLowerCase();
-    
+
     const result = equipments.filter(equipment =>
-        equipment.name.toLowerCase().includes(term));
+        equipment.name.toLowerCase().includes(term) ||
+        equipment.patrimony.toLowerCase().includes(term));
 
     equipmentsTableRender(result);
 });
 
-btnNewEquipment.addEventListener("click", function(){
-    modal.show();
+searchForm.addEventListener("submit", function (event) {
+    event.preventDefault();
 });
-
-const btnSave = document.getElementById("btnSaveEquipment");
-const equipmentName = document.getElementById("equipmentName");
-
-btnSave.addEventListener("click", function(){
-    if (equipmentName.value.trim() === ""){
-        console.warn("Nome do equipamento não informado");
-        alert("Informe o nome do equipamento.");
-        return;
-    } 
-    
-    const newEquipment = {
-        id: equipments.length + 1,
-        name: equipmentName.value,
-        local: "Não Informado",
-        status: "active",
-        patrimony: `${String(equipments.length + 1).padStart(3, "0")}-PP`
-
-    }
-
-    equipments.push(newEquipment);
-    equipmentsTableRender(equipments);
-    // dashboardRefresh();
-
-
-    modal.hide();
-    equipmentName.value = "";
-})
-
-function equipmentDelete(id){
-    const index = equipments.findIndex(
-        equipment => equipment.id === id
-    );
-    
-    if(index === -1){
-        console.error("Equipamento não encontrado:", id);
-        return;
-    }
-
-    equipments.splice(index,1);
-    equipmentsTableRender(equipments);
-    // dashboardRefresh();
-    
-    console.log("Equipamento removido",id);
-
-}
-
-async function dashboardLoad() {
-
-    try{
-        const response = await fetch("http://localhost:3000/dashboard");
-
-        if(!response.ok){
-            throw new Error("Não foi possível carregar o dashboard");
-        }
-
-        const data = await response.json();
-        console.log("Dados recebidos: ",data); 
-
-        const actives = data.activeEquips;
-        const inMaintenance = data.inMaintenance;
-        const preventiveEquips = data.preventiveMaintenance;
-            
-        activeTotal.textContent = actives;
-        maintenanceEquipmentsTotal.textContent = inMaintenance;
-        preventiveTotal.textContent = preventiveEquips;
-
-
-    } catch(error){
-        console.error("Erro ao carregar o dashboard: ", error );
-    };
-
-}
-dashboardLoad();
-
-async function loadEquipments(){
-    try{
-        const curentUser =  auth.curentUser;
-        if(!curentUser){
-            window.location.href = "./login.html";
-            return;
-        
-        }
-        const idToken = await currentUser.getIdToken();
-            
-        const response = await fetch(
-        "http://localhost:300/equipments",{
-            headers:{
-                Authorization:"Bearer${idToken}"
-                }
-            }
-        );
-        
-        if(!response.ok){
-            throw new Error("Falha ao carregar equipamentos");       
-        
-        }
-
-        const equipments = await response.json();
-        equipamentsTableRendder(equipments);
-    }catch(error){
-
-        console.error("Erro ao carregar equipamentos", error);
-
-    }
-}
-
-
-
-        
-
-
-    

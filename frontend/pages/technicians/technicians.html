@@ -4,70 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Técnicos - Sistema de Manutenção</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link href="../../css/style.css" rel="stylesheet">
+    <link href="../../css/dashboard.css" rel="stylesheet">
     <link href="../../css/forms.css" rel="stylesheet">
-    <link href="../../css/technicians.css" rel="stylesheet">
 </head>
 <body class="bg-light">
     <div class="container-fluid">
         <div class="row">
-            <aside class="col-md-3 col-lg-2 bg-dark min-vh-100">
-                <nav class="nav flex-column">
-                    <h4 class="mb-4 text-white">Menu</h4>
-                    <a class="nav-link text-white" href="../dashboard/dashboard.html">Dashboard</a>
-                    <a class="nav-link text-white" href="../equipments/equipments.html">Equipamentos</a>
-                    <a class="nav-link text-white" href="../categories/categories.html">Categorias</a>
-                    <a class="nav-link text-white active" href="../technicians/technicians.html">Técnicos</a>
-                </nav>
+            <aside class="col-md-3 col-lg-2 bg-dark text-white sidebar p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Manutenção</h4>
+                    <button class="btn btn-sm btn-outline-light d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">Menu</button>
+                </div>
+                <div class="collapse d-md-block mt-3" id="sidebarMenu">
+                    <p id="userInfo" class="small text-white-50"></p>
+                    <nav class="nav flex-column">
+                        <a class="nav-link text-white" href="../dashboard/dashboard.html">Dashboard</a>
+                        <a class="nav-link text-white" href="../equipments/equipments.html">Equipamentos</a>
+                        <a class="nav-link text-white admin-only" href="../categories/categories.html">Categorias</a>
+                        <a class="nav-link text-white admin-only" href="../locations/locations.html">Locais</a>
+                        <a class="nav-link text-white active admin-only" href="../technicians/technicians.html">Técnicos</a>
+                        <a class="nav-link text-white" href="../workorders/workorders.html">Ordens de Serviço</a>
+                        <a class="nav-link text-white" href="../history/history.html">Histórico</a>
+                        <a class="nav-link text-white admin-only" href="../users/users.html">Usuários</a>
+                    </nav>
+                    <button id="logoutButton" class="btn btn-outline-danger w-100 mt-3">Sair</button>
+                </div>
             </aside>
             <main class="col-md-9 col-lg-10 p-4">
+                <div id="messageBox" class="alert d-none" role="alert"></div>
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2>Técnicos</h2>
-                    <button class="btn btn-primary" id="btnNewTechnician">Novo técnico</button>
+                    <h2 class="mb-0">Técnicos</h2>
+                    <button class="btn btn-primary admin-only" id="btnNewTechnician">Novo técnico</button>
                 </div>
 
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Especialidade</th>
-                            <th>Contato</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="techniciansTable">
-                        <!-- linhas geradas via JS -->
-                    </tbody>
-                </table>
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Nome</th><th>Especialidade</th><th>Telefone</th><th>E-mail</th><th class="text-end">Ações</th></tr>
+                            </thead>
+                            <tbody id="techniciansTable">
+                                <!-- linhas geradas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
 
-    <div class="modal fade" id="technicianModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="technicianModal" tabindex="-1" aria-labelledby="technicianModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Novo técnico</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="text" id="technicianName" class="form-control" placeholder="Nome do técnico">
-                    <input type="text" id="technicianSpecialty" class="form-control mt-2" placeholder="Especialidade">
-                    <input type="text" id="technicianContact" class="form-control mt-2" placeholder="Contato">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="btnSaveTechnician" class="btn btn-success">Salvar</button>
-                </div>
+                <form id="technicianForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="technicianModalLabel">Novo técnico</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="technicianName" class="form-label">Nome</label>
+                                <input type="text" class="form-control" id="technicianName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="technicianPhone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="technicianPhone" placeholder="(00) 00000-0000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="technicianEmail" class="form-label">E-mail</label>
+                                <input type="email" class="form-control" id="technicianEmail" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="technicianSpecialty" class="form-label">Especialidade</label>
+                                <input type="text" class="form-control" id="technicianSpecialty" placeholder="Elétrica, mecânica, refrigeração..." required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">Salvar</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-
     <footer class="text-center py-3">
-        <p>2026 - Sistema de Controle e Manutenção de Equipamentos ADS2026-2</p>
+        <p class="mb-0">2026 - Sistema de Controle e Manutenção de Equipamentos ADS2026-2</p>
     </footer>
 
-    <script src="../../js/technicians.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script type="module" src="../../js/technicians.js"></script>
 </body>
 </html>
