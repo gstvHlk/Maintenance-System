@@ -31,7 +31,13 @@ export async function apiRequest(path, options = {}) {
         return null;
     }
 
-    const data = await response.json();
+    let data;
+    try {
+        data = await response.json();
+    } catch (error) {
+        console.error("Resposta inválida da API:", response.status, API_URL + path);
+        throw new Error("Não foi possível conectar à API. Verifique se o servidor está no ar.");
+    }
 
     if (!response.ok) {
         console.warn("Erro da API:", response.status, data.message);
