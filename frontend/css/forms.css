@@ -1,0 +1,15 @@
+.equipment-thumb{
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.photo-preview{
+    max-height: 120px;
+    object-fit: cover;
+}
+.login-card{
+    max-width: 420px;
+    width: 100%;
+    border-radius: 12px;
+}

@@ -1,59 +1,81 @@
-import{ signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
-import{auth} from"./firebase.js";
-import{createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-getAuth.js';
-import{ sendPasswordReseEmail } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js';
+import { auth } from "./firebase.js";
 
+const DASHBOARD_PAGE = "./pages/dashboard/dashboard.html";
 
 const loginForm = document.querySelector("#loginForm");
 const emailInput = document.querySelector("#email");
 const passwordInput = document.querySelector("#password");
 const feedback = document.querySelector("#feedback");
 const registerButton = document.querySelector("#registerButton");
-const resetPasswordButton =document.querySelector("#resetPasswordButton");
+const resetPasswordButton = document.querySelector("#resetPasswordButton");
 
-loginForm.addEventListener("submit", async(event)=>{
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        window.location.href = DASHBOARD_PAGE;
+    }
+});
+
+loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const email = emailInput.value.trim();  
+    const email = emailInput.value.trim();
     const password = passwordInput.value;
 
-    feedback.tetxContent="Validando acesso...";
+    feedback.className = "text-secondary mt-3";
+    feedback.textContent = "Validando acesso...";
+
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        window.location.href = "./dashboard.html";
-    }catch(error){
+        window.location.href = DASHBOARD_PAGE;
+    } catch (error) {
         console.error("Falha no login", error.code);
-
-        feedback, tetxContent= "Não foi possivel entrar, verifique suas credenciais e tente n0ovamente"
-    }
-});
-registerButton.addEventListener("click", async()=>{
-    const email = emailInput.value.trim();  
-    const password = passwordInput.value;
-    if(email || !password){
-       feedback.tetxContent ="informe email e senha";
-       return; 
-    }
-    try{
-        await createUserWithEmailAndPassword(auth, email,password);
-        feedback.location.href = "./dashboard.html";
-    }catch(error){
-        console.error("Falha no cadastro", error.code);
-        feedback.textContent = " Não foi possivel criar a conta. Verifique os dados"
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "Não foi possível entrar, verifique suas credenciais e tente novamente.";
     }
 });
 
-resetPasswordButton.addEventListener("click", async() =>{
+registerButton.addEventListener("click", async () => {
     const email = emailInput.value.trim();
-    if(!email){
-        feedback.textContent="Informe seu e-mail para continuar.";
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "Informe e-mail e senha.";
         return;
     }
-    try{
-        await sendPasswordReseEmail(auth, email);
-        feedback.tetxContent="Se o email puder receber a recuperação você recebrá as instruções pelo e-mail"
-    }catch (error){
-    console.error("Falha  na recuperação", error.code);
-    feedback.textContent="Não foi possivel solicitar a recuperação"
 
-    }}
-);
+    if (password.length < 6) {
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "A senha deve ter pelo menos 6 caracteres.";
+        return;
+    }
+
+    try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        window.location.href = DASHBOARD_PAGE;
+    } catch (error) {
+        console.error("Falha no cadastro", error.code);
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "Não foi possível criar a conta. Verifique os dados.";
+    }
+});
+
+resetPasswordButton.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+
+    if (!email) {
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "Informe seu e-mail para continuar.";
+        return;
+    }
+
+    try {
+        await sendPasswordResetEmail(auth, email);
+        feedback.className = "text-success mt-3";
+        feedback.textContent = "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.";
+    } catch (error) {
+        console.error("Falha na recuperação", error.code);
+        feedback.className = "text-danger mt-3";
+        feedback.textContent = "Não foi possível solicitar a recuperação.";
+    }
+});

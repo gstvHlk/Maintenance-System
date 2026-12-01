@@ -1,153 +1,105 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Dashboard - Sistema de Manutenção</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <link rel="stylesheet" href="../css/style.css">
-        <link rel="stylesheet" href="../css/dashboard.css">
-        <link rel="stylesheet" href="../css/forms.css">
-    </head>
-    <body class="bg-light">
-        <div class="container-fluid">
-            <div class="row">
-                <aside class="col-md-3 col-lg-2 bg-dark text-white min-vh-100">
-                    <h4 class="mb-4">Manutenção</h4>
-                    <p id="userInfo"></p>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Manutenção</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="../../css/style.css" rel="stylesheet">
+    <link href="../../css/dashboard.css" rel="stylesheet">
+    <link href="../../css/forms.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-md-3 col-lg-2 bg-dark text-white sidebar p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Manutenção</h4>
+                    <button class="btn btn-sm btn-outline-light d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">Menu</button>
+                </div>
+                <div class="collapse d-md-block mt-3" id="sidebarMenu">
+                    <p id="userInfo" class="small text-white-50"></p>
                     <nav class="nav flex-column">
-                        <a class="nav-link text-white active" href="#">Dashboard</a>
-                        <a class="nav-link text-white" href="#">Equipamentos</a>
-                        <a class="nav-link text-white" href="#">Categorias</a>
-                        <a class="nav-link text-white" href="#">Tecnicos</a>
-                        <button id="logoutButton" class="btn btn-outline-danger">Sair</button>
+                        <a class="nav-link text-white active" href="../dashboard/dashboard.html">Dashboard</a>
+                        <a class="nav-link text-white" href="../equipments/equipments.html">Equipamentos</a>
+                        <a class="nav-link text-white admin-only" href="../categories/categories.html">Categorias</a>
+                        <a class="nav-link text-white admin-only" href="../locations/locations.html">Locais</a>
+                        <a class="nav-link text-white admin-only" href="../technicians/technicians.html">Técnicos</a>
+                        <a class="nav-link text-white" href="../workorders/workorders.html">Ordens de Serviço</a>
+                        <a class="nav-link text-white" href="../history/history.html">Histórico</a>
+                        <a class="nav-link text-white admin-only" href="../users/users.html">Usuários</a>
                     </nav>
-                </aside>
-                <main class="col-md-9 col-lg-10 p-4">
-                    <form class="row g-3 mb-4">
-                        <div class="col-md-8">
-                            <input id="searchInput" type="text" class="form-control" placeholder="Pesquisar Equipamento...">
-                        </div>
-                        <div class="col-md-4">
-                            <button class="btn btn-primary w-100">
-                                Pesquisar
-                            </button>
-                        </div>
-                    </form>
-                    
-                    <div class="row g-4 mb-4">
-                        <div class="col-md-4">
-                            <div class="card shadow-sm">
-                                <div class="card-body">
-                                    <h6>Equipamentos Ativos</h6>
-                                    <h2 id="activesTotal">3</h2>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card shadow-sm">
-                                <div class="card-body">
-                                    <h6>Manutenção Preventiva</h6>
-                                    <h2 id="preventiveTotal">3</h2>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card shadow-sm">
-                                <div class="card-body">
-                                    <h6>Em Manutenção</h6>
-                                    <h2 id="maintenanceEquipmentsTotal">3</h2>
-                                </div>
-                            </div>
-                        </div>
-                        
-                    </div>
-                    <div class="row">
-                        <table class="table table-striped table-hover align-midle">
-                            <thead>
-                                <tr>
-                                    <th>Equipamento</th>
-                                    <th>Local</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="equipmentsTable">
-                                <tr>
-                                    <td>Empacotadora</td>
-                                    <td>Setor Peru A1</td>
-                                    <td>Ativo</td>
-                                </tr>
-                                <tr>
-                                    <td>Empacotadora Bandeja</td>
-                                    <td>Setor Peru A1</td>
-                                    <td>Manutenção</td>
-                                </tr>
-                                <tr>
-                                    <td>Empacotadora Bandeja</td>
-                                    <td>Setor Peru A1</td>
-                                    <td>Manutenção</td>
-                                </tr>
-                                <tr>
-                                    <td>Empacotadora Bandeja</td>
-                                    <td>Setor Peru A1</td>
-                                    <td>Manutenção</td>
-                                </tr>
-                                <tr>
-                                    <td>Empacotadora Bandeja</td>
-                                    <td>Setor Peru A1</td>
-                                    <td>Manutenção</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="row">
-                        <button id="btnNewEquipment"
-                        class="btn btn-primary"
-                        >Novo Equipamento</button>
-                    </div>
-                </main>
+                    <button id="logoutButton" class="btn btn-outline-danger w-100 mt-3">Sair</button>
+                </div>
+            </aside>
+            <main class="col-md-9 col-lg-10 p-4">
+                <div id="messageBox" class="alert d-none" role="alert"></div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">Dashboard</h2>
+                </div>
 
-                <div class="modal fade"
-                id="equipmentModal"
-                tabindex="-1"
-                aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">
-                                    Novo Equipamento
-                                </h5>
-                                <button type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal"></button>
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h6>Equipamentos Ativos</h6>
+                                <h2 id="activesTotal" class="text-success">0</h2>
                             </div>
-                            <div class="modal-body">
-                                <input 
-                                type="text"
-                                id="equipmentName"
-                                class="form-control"
-                                placeholder="Nome do Equipamento"
-                                >
-                                <button type="button"
-                                id="btnSaveEquipment"
-                                class="btn btn-success"
-                                >Salvar</button>
-
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h6>Em Manutenção</h6>
+                                <h2 id="maintenanceEquipmentsTotal" class="text-warning">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h6>Manutenções Preventivas</h6>
+                                <h2 id="preventiveTotal" class="text-primary">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h6>Ordens em Aberto</h6>
+                                <h2 id="openWorkOrdersTotal" class="text-danger">0</h2>
                             </div>
                         </div>
                     </div>
                 </div>
 
-            </div>
+                <form id="searchForm" class="row g-3 mb-4">
+                    <div class="col-md-8">
+                        <input id="searchInput" type="text" class="form-control" placeholder="Pesquisar equipamento por nome ou patrimônio...">
+                    </div>
+                </form>
+
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Equipamento</th><th>Patrimônio</th><th>Local</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="equipmentsTable">
+                                <!-- linhas geradas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
         </div>
+    </div>
 
-        <footer>
-            <p>2026 Sistema de Controle e Manutenção de Equipamentos ADS2026-2</p>
-        </footer>
+    <footer class="text-center py-3">
+        <p class="mb-0">2026 - Sistema de Controle e Manutenção de Equipamentos ADS2026-2</p>
+    </footer>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
-        <script src="../js/dashboard.js"></script>
-    </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script type="module" src="../../js/dashboard.js"></script>
+</body>
 </html>
